@@ -1,0 +1,58 @@
+=== КОМАНДЫ ДЛЯ DJANGO SHELL ===
+
+1. СОЗДАНИЕ ПОЛЬЗОВАТЕЛЕЙ:
+from django.contrib.auth.models import User
+user1 = User.objects.create_user('ivanov', password='testpass123')
+user2 = User.objects.create_user('petrov', password='testpass123')
+
+2. СОЗДАНИЕ АВТОРОВ:
+from news.models import Author, Category, Post, Comment
+author1 = Author.objects.create(user=user1)
+author2 = Author.objects.create(user=user2)
+
+3. СОЗДАНИЕ КАТЕГОРИЙ:
+category1 = Category.objects.create(name='Спорт')
+category2 = Category.objects.create(name='Политика')
+category3 = Category.objects.create(name='Образование')
+category4 = Category.objects.create(name='Технологии')
+
+4. СОЗДАНИЕ СТАТЕЙ И НОВОСТЕЙ:
+post1 = Post.objects.create(author=author1, post_type=Post.ARTICLE, title='Статья о спорте', content='Текст о спорте ' * 50)
+post2 = Post.objects.create(author=author2, post_type=Post.ARTICLE, title='Статья о политике', content='Текст о политике ' * 50)
+post3 = Post.objects.create(author=author1, post_type=Post.NEWS, title='Новость о технологиях', content='Текст о технологиях ' * 50)
+
+5. ДОБАВЛЕНИЕ КАТЕГОРИЙ:
+post1.categories.add(category1, category2)
+post2.categories.add(category2)
+post3.categories.add(category4)
+
+6. СОЗДАНИЕ КОММЕНТАРИЕВ:
+comment1 = Comment.objects.create(post=post1, user=user1, text='Отличная статья!')
+comment2 = Comment.objects.create(post=post1, user=user2, text='Интересно')
+comment3 = Comment.objects.create(post=post2, user=user1, text='Согласен')
+comment4 = Comment.objects.create(post=post3, user=user2, text='Важная новость')
+
+7. ЛАЙКИ И ДИСЛАЙКИ:
+post1.like(); post1.like(); post1.like(); post1.dislike()
+post2.like(); post2.like()
+post3.like(); post3.dislike()
+comment1.like(); comment1.like()
+comment2.dislike()
+comment3.like()
+comment4.like(); comment4.like()
+
+8. ОБНОВЛЕНИЕ РЕЙТИНГОВ:
+author1.update_rating()
+author2.update_rating()
+
+9. ПРОВЕРКА РЕЗУЛЬТАТОВ:
+best_author = Author.objects.order_by('-rating').first()
+print(f"Лучший автор: {best_author.user.username}, рейтинг: {best_author.rating}")
+
+best_post = Post.objects.order_by('-rating').first()
+print(f"Лучшая статья: {best_post.title}, рейтинг: {best_post.rating}")
+print(f"Превью: {best_post.preview()}")
+
+print("Комментарии к лучшей статье:")
+for comment in Comment.objects.filter(post=best_post):
+    print(f"- {comment.user.username}: {comment.text} (рейтинг: {comment.rating})")
